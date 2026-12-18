@@ -12,6 +12,14 @@ import typer
 from qready import __version__
 from qready.findings import SEVERITY_WEIGHT, Finding, Severity
 
+for _stream in (sys.stdout, sys.stderr):
+    # Windows consoles default to a legacy code page that cannot print the status icons.
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
 app = typer.Typer(help="Pre- and post-quantum readiness scanner, CBOM and PQC migration toolkit.",
                   no_args_is_help=True, add_completion=False)
 scan_app = typer.Typer(help="Run a single scanner.", no_args_is_help=True)
