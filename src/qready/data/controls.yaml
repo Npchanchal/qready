@@ -1,0 +1,358 @@
+# qready rulebook: pre-quantum hygiene (PRE), post-quantum readiness (PQ), governance (GOV)
+# and sector-specific (BNK/INS/BRK/AAD) controls.
+#
+# References are summaries for orientation, NOT legal advice. Always check the current text
+# of each circular/advisory before relying on it; "verify" notes mark points we could not
+# confirm as mandatory.
+
+references:
+  CERTIN-PQC:
+    title: "CERT-In advisory CIAD-2026-0063 on post-quantum cryptography readiness"
+    date: 2026-12-04
+    note: "Asks organisations to inventory cryptography, prioritise quantum-vulnerable systems and set time-bound migration plans."
+  DST-ROADMAP:
+    title: "DST / National Quantum Mission PQC migration roadmap"
+    date: 2026-05
+    note: "Phased: foundations 2027, high-priority systems 2028, critical information infrastructure 2029, wider enterprises 2033; BFSI flagged for acceleration. Verify final dates."
+  RBI-QSAFE:
+    title: "RBI expert committee on quantum-safe banking (Q-SAFE)"
+    date: 2026-05-25
+    note: "Committee scope includes CBOM and crypto agility. No binding circular yet; verify status."
+  RBI-ITGRC:
+    title: "RBI Master Direction on IT Governance, Risk, Controls and Assurance Practices (2023)"
+    date: 2023-11-07
+    note: "Cryptographic controls and key management expectations for REs."
+  IRDAI-ICS:
+    title: "IRDAI Information and Cyber Security Guidelines 2026"
+    date: 2026-04-06
+    note: "Includes a cryptographic inventory control; compliance expected from the current financial year. Verify clause numbers."
+  SEBI-CSCRF:
+    title: "SEBI Cybersecurity and Cyber Resilience Framework (CSCRF)"
+    date: 2024-08-20
+    note: "Mentions crypto inventory and PQC prioritisation; parts are indicative guidance. Verify which items are mandatory for your RE category."
+  DPDP:
+    title: "Digital Personal Data Protection Act 2023 and DPDP Rules"
+    date: 2025-11
+    note: "Reasonable security safeguards, including encryption, for personal data. Verify the exact rule wording."
+  UIDAI:
+    title: "UIDAI authentication/eKYC API specifications and AUA/KUA compliance"
+    date: ""
+    note: "Uses RSA-based encryption of PID blocks and signed responses. Reports indicate an earlier PQC deadline than 2030 is under consideration; verify."
+  NIST-FIPS-203:
+    title: "NIST FIPS 203 ML-KEM"
+    date: 2024-08-13
+    url: "https://csrc.nist.gov/pubs/fips/203/final"
+  NIST-FIPS-204:
+    title: "NIST FIPS 204 ML-DSA"
+    date: 2024-08-13
+    url: "https://csrc.nist.gov/pubs/fips/204/final"
+  NIST-FIPS-205:
+    title: "NIST FIPS 205 SLH-DSA"
+    date: 2024-08-13
+    url: "https://csrc.nist.gov/pubs/fips/205/final"
+  NIST-IR-8547:
+    title: "NIST IR 8547 (draft) Transition to post-quantum cryptography standards"
+    date: 2024-11
+    url: "https://csrc.nist.gov/pubs/ir/8547/ipd"
+    note: "112-bit quantum-vulnerable algorithms deprecated after 2030, disallowed after 2035."
+  CNSA-2:
+    title: "NSA CNSA 2.0"
+    date: 2022-09
+    note: "New national-security system acquisitions CNSA 2.0 compliant from 1 Jan 2027."
+  RFC-8996:
+    title: "RFC 8996 Deprecating TLS 1.0 and TLS 1.1"
+    date: 2021-03
+    url: "https://www.rfc-editor.org/rfc/rfc8996"
+
+sectors:
+  bank: "Scheduled commercial bank"
+  coop-bank: "Urban / state co-operative bank"
+  nbfc: "NBFC / housing finance"
+  payments: "Payment aggregator / PPI / UPI TPAP"
+  insurer: "Life / general / health insurer"
+  broker: "Stock broker / depository participant / AMC"
+  healthcare: "Hospital / health-tech"
+  telecom: "Telecom operator"
+  government: "Government / PSU / CII"
+  saas: "SaaS / fintech vendor"
+  other: "Other industries"
+
+# Which references matter most per sector (used in reports).
+sector_references:
+  bank: [CERTIN-PQC, RBI-QSAFE, RBI-ITGRC, DST-ROADMAP, DPDP, UIDAI]
+  coop-bank: [CERTIN-PQC, RBI-QSAFE, RBI-ITGRC, DST-ROADMAP, DPDP]
+  nbfc: [CERTIN-PQC, RBI-ITGRC, DST-ROADMAP, DPDP, UIDAI]
+  payments: [CERTIN-PQC, RBI-ITGRC, RBI-QSAFE, DST-ROADMAP, DPDP]
+  insurer: [CERTIN-PQC, IRDAI-ICS, DST-ROADMAP, DPDP, UIDAI]
+  broker: [CERTIN-PQC, SEBI-CSCRF, DST-ROADMAP, DPDP]
+  healthcare: [CERTIN-PQC, DST-ROADMAP, DPDP]
+  telecom: [CERTIN-PQC, DST-ROADMAP, DPDP]
+  government: [CERTIN-PQC, DST-ROADMAP, CNSA-2, DPDP]
+  saas: [CERTIN-PQC, DST-ROADMAP, DPDP]
+  other: [CERTIN-PQC, DST-ROADMAP, DPDP]
+
+# Control fields:
+#   phase: pre | post | governance
+#   areas: areas whose evidence makes the control assessable
+#   fail: finding ids (glob) that fail the control; min_severity filters them
+#   pass: finding ids (glob) that show the control is met
+#   answer: governance key in the inventory file (true/false)
+#   sectors: omit for all sectors
+#   due: DST roadmap phase year used for the roadmap
+controls:
+  # ---------------- Governance ----------------
+  - id: GOV-01
+    phase: governance
+    title: "Maintain a cryptographic inventory / CBOM"
+    answer: crypto_inventory
+    weight: 3
+    due: 2027
+    refs: [CERTIN-PQC, IRDAI-ICS, SEBI-CSCRF, RBI-QSAFE]
+    guidance: "Run qready across internet hosts, IdPs and code; export CycloneDX CBOM; refresh quarterly."
+  - id: GOV-02
+    phase: governance
+    title: "Named owner and budget for PQC migration"
+    answer: owner_assigned
+    weight: 2
+    due: 2027
+    refs: [CERTIN-PQC, DST-ROADMAP]
+    guidance: "CISO-owned programme with board reporting; include in the IT strategy committee agenda."
+  - id: GOV-03
+    phase: governance
+    title: "Time-bound migration plan prioritised by data shelf life (Mosca)"
+    answer: migration_plan
+    weight: 3
+    due: 2027
+    refs: [CERTIN-PQC, DST-ROADMAP]
+    guidance: "Rank systems by shelf life + migration time vs the quantum threat year; migrate HNDL-exposed links first."
+  - id: GOV-04
+    phase: governance
+    title: "Vendor and counterparty PQC roadmaps on file"
+    answer: vendor_roadmaps
+    weight: 2
+    due: 2028
+    refs: [CERTIN-PQC, SEBI-CSCRF]
+    guidance: "Add PQC clauses to RFPs and renewals: core banking, HSM, IdP, CDN/WAF, payment switch."
+  - id: GOV-05
+    phase: governance
+    title: "Crypto-agility: algorithms configurable without code changes"
+    answer: crypto_agility
+    weight: 2
+    due: 2028
+    refs: [RBI-QSAFE]
+    guidance: "Centralise crypto in libraries/services; avoid hard-coded algorithm names; keep alg allow-lists in config."
+
+  # ---------------- Pre-quantum hygiene (exploitable today) ----------------
+  - id: PRE-01
+    phase: pre
+    title: "No SSL 3.0 / TLS 1.0 / TLS 1.1; TLS 1.3 enabled"
+    areas: [transport]
+    fail: [TLS-LEGACY, TLS-NO13, CODE-NGINX-PROTO, CODE-APACHE-PROTO, CODE-SPRING-PROTO, CODE-GO-TLSVER]
+    pass: [TLS-PQ-KEX, TLS-CLASSICAL-KEX]
+    weight: 3
+    refs: [RFC-8996, RBI-ITGRC]
+    guidance: "Disable TLS 1.0/1.1 everywhere, including partner and internal links. TLS 1.3 is required for hybrid PQ key exchange."
+  - id: PRE-02
+    phase: pre
+    title: "No broken algorithms (MD5, SHA-1, DES/3DES, RC4, alg=none)"
+    areas: [transport, code, authentication, access-tokens, pki]
+    fail: [CERT-SIG-WEAK, SSH-WEAK, OIDC-WEAK-ALG, SAML-SIG-METHOD, JWT-ALG-NONE, CODE-*, INV-*-WEAK]
+    fail_status: [classical-weak]
+    weight: 3
+    refs: [RBI-ITGRC, IRDAI-ICS]
+    guidance: "Replace with SHA-256+/AES-GCM. These are breakable without a quantum computer."
+  - id: PRE-03
+    phase: pre
+    title: "RSA keys at least 2048 bits (3072 for new keys)"
+    areas: [pki, authorisation, authentication]
+    fail: [CERT-KEY, JWKS-KEY, CODE-*]
+    fail_algorithm: "RSA-(512|768|1024)"
+    pass: [CERT-KEY, JWKS-KEY]
+    weight: 2
+    refs: [NIST-IR-8547]
+    guidance: "RSA-1024 is breakable classically. New RSA keys: 3072 bits; prefer planning for ML-DSA."
+  - id: PRE-04
+    phase: pre
+    title: "Certificates valid, not expiring within 30 days"
+    areas: [pki]
+    fail: [CERT-EXPIRED, CERT-EXPIRING]
+    pass: [CERT-KEY]
+    weight: 1
+    refs: [RBI-ITGRC]
+    guidance: "Automate renewal (ACME). Shorter lifetimes also make PQ certificate rollout easier."
+  - id: PRE-05
+    phase: pre
+    title: "No private keys or bearer tokens committed to source"
+    areas: [code]
+    fail: [CODE-PRIVATE-KEY, CODE-JWT-LITERAL]
+    weight: 3
+    refs: [RBI-ITGRC, SEBI-CSCRF]
+    guidance: "Store keys in HSM/KMS/vault; add secret scanning to CI."
+  - id: PRE-06
+    phase: pre
+    title: "Access-token hygiene: expiry, short lifetime, pinned keys"
+    areas: [access-tokens]
+    fail: [JWT-NO-EXP, JWT-LONG-LIVED, JWT-REMOTE-KEY]
+    pass: [JWT-SIG, JWT-HMAC]
+    weight: 2
+    refs: [RBI-ITGRC]
+    guidance: "Access tokens ≤ 1 hour, refresh-token rotation, explicit alg allow-list, ignore jku/x5u."
+
+  # ---------------- Post-quantum readiness ----------------
+  - id: PQ-01
+    phase: post
+    title: "Internet-facing TLS negotiates hybrid X25519MLKEM768"
+    areas: [transport]
+    fail: [TLS-CLASSICAL-KEX]
+    pass: [TLS-PQ-KEX]
+    weight: 4
+    due: 2028
+    refs: [CERTIN-PQC, DST-ROADMAP, NIST-FIPS-203]
+    guidance: "Enable on CDN/WAF/load balancers first (Cloudflare, Akamai, AWS ALB, F5 support it); OpenSSL 3.5+ / Go 1.24+ origins. Highest HNDL exposure: net banking, mobile APIs, KYC uploads."
+  - id: PQ-02
+    phase: post
+    title: "Internal, partner and VPN links use hybrid key exchange"
+    areas: [transport]
+    fail: [INV-transport-*]
+    pass: [INV-transport-OK]
+    weight: 3
+    due: 2029
+    refs: [CERTIN-PQC, DST-ROADMAP]
+    guidance: "IPsec (RFC 9370 hybrid IKEv2), service mesh mTLS, MQ and database TLS. Prioritise links carrying long-lived data."
+  - id: PQ-03
+    phase: post
+    title: "SSH uses mlkem768x25519 / sntrup761x25519"
+    areas: [transport]
+    fail: [SSH-CLASSICAL-KEX, CODE-SSHD-KEX]
+    fail_status: [quantum-vulnerable, classical-weak]
+    pass: [SSH-PQ-KEX]
+    weight: 2
+    due: 2028
+    refs: [DST-ROADMAP]
+    guidance: "OpenSSH 9.9+ offers mlkem768x25519-sha256 by default (10.0 prefers it). Upgrade bastions and SFTP endpoints used for bank/NPCI file exchange."
+  - id: PQ-04
+    phase: post
+    title: "Token signing has an ML-DSA migration path"
+    areas: [access-tokens, authorisation]
+    fail: [JWT-SIG, JWKS-KEY, CODE-JWT-ALG, CODE-JWT-ALG-CFG, CODE-GO-JWT, CODE-NET-JWT, INV-access-tokens-*,
+           INV-authorisation-*]
+    fail_status: [quantum-vulnerable]
+    pass: [JWKS-KEY, JWT-SIG, JWT-HMAC, INV-access-tokens-OK, INV-authorisation-OK]
+    weight: 3
+    due: 2029
+    refs: [NIST-FIPS-204, DST-ROADMAP]
+    guidance: "Publish dual JWKS (classical + ML-DSA) when the IdP supports it; keep tokens short-lived; plan for 3–4 KB signatures (opaque tokens for browsers)."
+  - id: PQ-05
+    phase: post
+    title: "Authentication (IdP, SAML, MFA, client certs) has a PQ roadmap"
+    areas: [authentication]
+    fail: [OIDC-ALGS, SAML-SIG-METHOD, SSH-HOSTKEY, INV-authentication-*]
+    fail_status: [quantum-vulnerable]
+    pass: [OIDC-ALGS]
+    weight: 3
+    due: 2029
+    refs: [CERTIN-PQC, NIST-FIPS-204]
+    guidance: "Ask IdP vendors (Keycloak, Okta, Entra, ForgeRock, PingIdentity) for ML-DSA dates. FIDO2/passkeys: track PQ attestation; keep rotation short."
+  - id: PQ-06
+    phase: post
+    title: "Encrypted data in transit/tokens not exposed to harvest-now-decrypt-later"
+    areas: [access-tokens, transport]
+    fail: [JWE-KEY-MGMT, INV-*-HNDL]
+    fail_status: [quantum-vulnerable]
+    pass: [JWE-KEY-MGMT]
+    weight: 3
+    due: 2028
+    refs: [CERTIN-PQC, DPDP]
+    guidance: "Keep PII out of JWE where possible; move RSA-OAEP/ECDH-ES key transport to hybrid ML-KEM as JOSE support lands."
+  - id: PQ-07
+    phase: post
+    title: "Data-at-rest and HSM key wrapping use AES-256 and PQ-ready HSMs"
+    areas: [data-at-rest, pki]
+    fail: [CODE-NODE-CIPHER, INV-data-at-rest-*]
+    fail_status: [quantum-vulnerable, classical-weak]
+    pass: [INV-data-at-rest-OK]
+    weight: 2
+    due: 2029
+    refs: [CNSA-2, DPDP]
+    guidance: "AES-256 for long-lived data (Aadhaar vault, KYC, health). RSA-wrapped DEKs and backups are HNDL targets. Check HSM firmware for ML-KEM/ML-DSA."
+  - id: PQ-08
+    phase: post
+    title: "Code, firmware and document signing plan (LMS/XMSS/ML-DSA)"
+    areas: [pki]
+    fail: [INV-pki-*]
+    pass: [INV-pki-OK]
+    weight: 2
+    due: 2029
+    refs: [CNSA-2, NIST-FIPS-205]
+    guidance: "Long-lived signatures (firmware, mobile apps, policy PDFs, contract notes) need PQ first; LMS/XMSS for firmware."
+  - id: PQ-09
+    phase: post
+    title: "PKI and certificates: PQ / hybrid certificate readiness"
+    areas: [pki]
+    fail: [CERT-KEY]
+    fail_status: [quantum-vulnerable]
+    pass: [CERT-KEY]
+    weight: 2
+    due: 2029
+    refs: [DST-ROADMAP, NIST-FIPS-204]
+    guidance: "Test ML-DSA certificates on internal CAs; track CCA/CA-Browser Forum for public PQ certs; reduce certificate lifetimes."
+  - id: PQ-10
+    phase: post
+    title: "Crypto libraries are PQC-capable"
+    areas: [dependencies, code]
+    fail: [DEP-CRYPTO-LIB]
+    fail_status: [quantum-vulnerable]
+    pass: [DEP-CRYPTO-LIB, DEP-PQC-LIB, CODE-PQC-LIB]
+    weight: 2
+    due: 2028
+    refs: [NIST-FIPS-203, NIST-FIPS-204]
+    guidance: "OpenSSL 3.5+, BouncyCastle 1.79+, Go 1.24+, JDK 24+, AWS-LC/BoringSSL; liboqs for prototypes."
+
+  # ---------------- Sector controls ----------------
+  - id: BNK-01
+    phase: post
+    sectors: [bank, coop-bank, payments, nbfc]
+    title: "Payment rails (NPCI UPI/IMPS/NACH, SWIFT, SFMS/RTGS, card/EMV) mapped with counterparties"
+    areas: [third-party]
+    asset_match: "npci|upi|imps|nach|rupay|swift|sfms|rtgs|neft|card|emv|atm|payment|switch"
+    fail: [CODE-THIRD-PARTY, INV-third-party-*, INV-pki-*]
+    pass: [INV-third-party-OK]
+    weight: 3
+    due: 2029
+    refs: [RBI-QSAFE, DST-ROADMAP]
+    guidance: "Inventory every rail and HSM (switch, ATM, card issuance). Request NPCI/IDRBT/SWIFT PQC timelines; EMV card keys have long lifetimes."
+  - id: INS-01
+    phase: post
+    sectors: [insurer]
+    title: "Policyholder, health and claims data protected against HNDL"
+    areas: [data-at-rest, transport, third-party]
+    fail: [INV-*-HNDL, INV-third-party-*, CODE-THIRD-PARTY]
+    pass: [INV-data-at-rest-OK]
+    weight: 3
+    due: 2029
+    refs: [IRDAI-ICS, DPDP]
+    guidance: "Health and life data stays sensitive for decades. Prioritise TPA, hospital and Insurance Information Bureau links; signed policy documents."
+  - id: BRK-01
+    phase: post
+    sectors: [broker]
+    title: "Exchange, depository and trading API links mapped (NSE/BSE/NSDL/CDSL, eDIS)"
+    areas: [third-party, access-tokens]
+    asset_match: "nse|bse|exchange|depositor|nsdl|cdsl|edis|trading"
+    fail: [CODE-THIRD-PARTY, INV-third-party-*, INV-access-tokens-*]
+    pass: [INV-third-party-OK]
+    weight: 3
+    due: 2029
+    refs: [SEBI-CSCRF]
+    guidance: "Exchange leased-line/TLS links, eDIS/TPIN flows, trading API tokens (OAuth) and contract-note signatures."
+  - id: AAD-01
+    phase: post
+    sectors: [bank, nbfc, insurer, broker, payments, telecom, government]
+    title: "UIDAI eKYC / Aadhaar auth and eSign/DSC flows tracked for PQ changes"
+    areas: [third-party]
+    asset_match: "uidai|aadhaar|ekyc|esign|e-sign|dsc"
+    fail: [CODE-THIRD-PARTY, INV-third-party-*]
+    pass: [INV-third-party-OK]
+    weight: 2
+    due: 2028
+    refs: [UIDAI]
+    guidance: "PID block encryption and signed responses are RSA-based today. Keep AUA/KUA client code crypto-agile; watch UIDAI and CCA notices."

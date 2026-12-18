@@ -1,0 +1,87 @@
+name: "qready quantum readiness scan"
+description: "Scan code, configs, dependencies and endpoints for quantum-vulnerable crypto; emit CBOM and a readiness report"
+author: "qready contributors"
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  path:
+    description: "Repository path to scan"
+    default: "."
+  sector:
+    description: "bank, coop-bank, nbfc, payments, insurer, broker, healthcare, telecom, government, saas, other"
+    default: "other"
+  hosts:
+    description: "Space-separated TLS hosts (host[:port]) to scan"
+    default: ""
+  oidc:
+    description: "Space-separated OIDC issuer URLs"
+    default: ""
+  inventory:
+    description: "Path to an inventory YAML"
+    default: ""
+  fail-on:
+    description: "Fail the job if findings at or above this severity exist (critical, high, medium, low). Empty = never"
+    default: "critical"
+  min-post-quantum-score:
+    description: "Fail if the post-quantum readiness score is below this value. Empty = never"
+    default: ""
+  output:
+    description: "Output directory"
+    default: "qready-report"
+  version:
+    description: "qready version to install from PyPI or git ref"
+    default: "git+https://github.com/Npchanchal/qready@main"
+
+outputs:
+  pre-quantum-score:
+    description: "Pre-quantum hygiene score"
+    value: ${{ steps.scan.outputs.pre }}
+  post-quantum-score:
+    description: "Post-quantum readiness score"
+    value: ${{ steps.scan.outputs.post }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install qready
+      shell: bash
+      run: pip install --quiet "${{ inputs.version }}"
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        QR_PATH: ${{ inputs.path }}
+        QR_SECTOR: ${{ inputs.sector }}
+        QR_HOSTS: ${{ inputs.hosts }}
+        QR_OIDC: ${{ inputs.oidc }}
+        QR_INV: ${{ inputs.inventory }}
+        QR_FAIL: ${{ inputs.fail-on }}
+        QR_MIN: ${{ inputs.min-post-quantum-score }}
+        QR_OUT: ${{ inputs.output }}
+      run: |
+        args=(assess --sector "$QR_SECTOR" --code "$QR_PATH" --out "$QR_OUT")
+        for h in $QR_HOSTS; do args+=(--host "$h"); done
+        for o in $QR_OIDC; do args+=(--oidc "$o"); done
+        [ -n "$QR_INV" ] && args+=(--inventory "$QR_INV")
+        [ -n "$QR_FAIL" ] && args+=(--fail-on "$QR_FAIL")
+        [ -n "$QR_MIN" ] && args+=(--min-post-score "$QR_MIN")
+        set +e
+        qready "${args[@]}"
+        status=$?
+        set -e
+        python - <<'EOF' >> "$GITHUB_OUTPUT"
+        import json, os
+        r = json.load(open(os.path.join(os.environ["QR_OUT"], "report.json")))
+        print(f"pre={r['scores']['pre_quantum']['score']}")
+        print(f"post={r['scores']['post_quantum']['score']}")
+        EOF
+        {
+          echo "## qready quantum readiness"
+          head -n 40 "$QR_OUT/report.md"
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit $status

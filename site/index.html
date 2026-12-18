@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qready: post-quantum readiness for Indian banks, insurers, brokers and every industry</title>
+<meta name="description" content="Open-source scanner, CBOM and migration toolkit for quantum-safe cryptography: TLS, SSH, authentication, authorisation, access tokens, PKI, code and payment rails. RBI, SEBI, IRDAI, CERT-In aligned.">
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--line:#24305a;--text:#e7ecff;--muted:#9aa6d1;--acc:#7c9cff}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{padding:70px 0 40px}h1{font-size:44px;line-height:1.15;margin:0 0 14px}h2{font-size:28px;margin:56px 0 14px}
+.lead{font-size:19px;color:var(--muted);max-width:760px}
+.btn{display:inline-block;background:var(--acc);color:#0b1020;padding:11px 20px;border-radius:10px;font-weight:700;text-decoration:none;margin:18px 10px 0 0}
+.btn.sec{background:none;color:var(--acc);border:1px solid var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card b{display:block;margin-bottom:6px}.muted{color:var(--muted)}
+pre{background:#0d1430;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px}
+code{font-family:ui-monospace,Menlo,monospace}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--muted)}
+textarea{width:100%;min-height:110px;background:#0d1430;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.critical{background:#b91c1c}.high{background:#ea580c}.medium{background:#a16207}.low{background:#2563eb}.info{background:#475569}
+.yes{color:#4ade80}.no{color:#f87171}
+footer{padding:50px 0;color:var(--muted);font-size:13px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="muted">⚛︎ qready · open source · Apache-2.0</div>
+  <h1>Find the crypto quantum computers will break, before your regulator asks.</h1>
+  <p class="lead">Scanner, CBOM and migration toolkit for <b>banks, insurers, brokers, payments, healthcare, telecom, government</b> and every other industry. It covers TLS, SSH, authentication, authorisation, access tokens, PKI, code, dependencies and payment rails, and it's aligned to CERT-In, RBI, SEBI CSCRF, IRDAI, DPDP and the DST PQC roadmap.</p>
+  <a class="btn" href="https://github.com/Npchanchal/qready">GitHub</a>
+  <a class="btn sec" href="https://github.com/Npchanchal/qready/releases">Download executables</a>
+  <a class="btn sec" href="#analyse">Analyse a token now</a>
+</header>
+
+<div class="grid">
+  <div class="card"><b>Pre-quantum hygiene</b><span class="muted">What attackers can exploit today: TLS 1.0/1.1, SHA-1, 3DES, RSA-1024, <code>alg=none</code>, committed private keys, non-expiring tokens.</span></div>
+  <div class="card"><b>Post-quantum readiness</b><span class="muted">Harvest-now-decrypt-later exposure, hybrid <code>X25519MLKEM768</code> TLS, SSH <code>mlkem768x25519</code>, ML-DSA paths for tokens, IdPs, PKI and code signing.</span></div>
+  <div class="card"><b>Sector rulebooks</b><span class="muted">Controls for banks (NPCI, SWIFT, SFMS, EMV), insurers (TPA, health data), brokers (NSE/BSE, NSDL/CDSL, eDIS) and UIDAI eKYC/eSign.</span></div>
+  <div class="card"><b>CBOM + roadmap</b><span class="muted">CycloneDX 1.6 cryptographic bill of materials, Mosca-prioritised actions and a roadmap phased by DST milestones: 2027, 2028, 2029, 2033.</span></div>
+</div>
+
+<h2>What Indian banks look like today</h2>
+<p class="muted">Public internet-banking front doors scanned with <code>qready scan tls</code> in December 2026:</p>
+<table>
+  <tr><th>Host</th><th>TLS</th><th>Key exchange</th><th>Quantum-safe sessions?</th></tr>
+  <tr><td>onlinesbi.sbi</td><td>1.3</td><td>X25519</td><td class="no">No: recorded traffic is decryptable later</td></tr>
+  <tr><td>www.hdfcbank.com</td><td>1.3</td><td>X25519MLKEM768</td><td class="yes">Yes (hybrid)</td></tr>
+  <tr><td>www.icicibank.com</td><td>1.3</td><td>X25519MLKEM768</td><td class="yes">Yes (hybrid)</td></tr>
+</table>
+<p class="muted">The edge is the easy part. Tokens, IdPs, HSMs, core banking links, NPCI/SWIFT rails and signed documents are where the years of work are.</p>
+
+<h2>Get started</h2>
+<pre><code>pip install git+https://github.com/Npchanchal/qready
+
+qready scan tls netbanking.yourbank.in
+qready scan oidc https://login.yourbank.in/realms/customers
+qready scan code ./your-repo           # runs locally, code never leaves your machine
+qready init-inventory --sector bank    # core banking, HSM, NPCI, SWIFT, UIDAI...
+qready assess --sector bank -t netbanking.yourbank.in --code . -i qready-inventory.yaml
+
+docker run -p 8104:8104 ghcr.io/npchanchal/qready   # web app + API</code></pre>
+<pre><code># .github/workflows/quantum.yml
+- uses: Npchanchal/qready@main
+  with: { sector: insurer, fail-on: critical }</code></pre>
+
+<h2 id="analyse">Access-token analyser (runs in your browser)</h2>
+<p class="muted">Paste a JWT, JWE or JWKS. Nothing is sent anywhere; it's decoded in this page.</p>
+<textarea id="tok" placeholder="eyJhbGciOiJSUzI1NiIs...  or  {&quot;keys&quot;:[...]}"></textarea>
+<div id="out" style="margin-top:12px"></div>
+
+<h2>Post-quantum token sizes</h2>
+<table id="sizes"><tr><th>Signature</th><th>Signature bytes</th><th>Typical JWT</th><th>Fits a 4 KB cookie</th></tr></table>
+
+<footer>
+  qready is a planning tool, not legal advice. Verify obligations against current RBI, SEBI, IRDAI, CERT-In and UIDAI publications. Only scan systems you are authorised to test.
+  · <a href="https://github.com/Npchanchal/qready/blob/main/docs/regulatory-map.md">Regulatory map</a>
+  · <a href="https://github.com/Npchanchal/qready/tree/main/docs/playbooks">Playbooks</a>
+</footer>
+</div>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const b64 = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return atob(s); };
+const QV = /^(RS|PS|ES)\d{3}$|^EdDSA$|^Ed25519$|^Ed448$|^ES256K$/;
+const PQ = /^ML-DSA|^SLH-DSA|^FN-DSA/;
+const row = (sev, title, fix) => `<div style="margin:8px 0"><span class="pill ${sev}">${sev}</span> <b>${esc(title)}</b>${fix ? `<br><span class="muted">→ ${esc(fix)}</span>` : ""}</div>`;
+
+function analyseJwks(j) {
+  return (j.keys || []).map((k) => {
+    let name = k.kty, bits = "";
+    if (k.kty === "RSA" && k.n) { bits = Math.round(b64(k.n).length * 8 / 256) * 256; name = `RSA-${bits}`; }
+    if (k.kty === "EC") name = `ECDSA ${k.crv}`;
+    if (k.kty === "OKP") name = k.crv;
+    if (k.kty === "AKP") name = k.alg;
+    const pq = PQ.test(name);
+    const weak = k.kty === "RSA" && bits && bits < 2048;
+    return row(weak ? "critical" : pq ? "info" : "high", `kid ${k.kid || "?"}: ${name}${pq ? " (post-quantum)" : weak ? " (breakable today)" : " (quantum-vulnerable)"}`,
+      pq ? "" : "Signing keys are the master key for every token. Plan dual-publishing an ML-DSA-65 key when your IdP supports it.");
+  }).join("") || row("low", "No keys found", "");
+}
+
+function analyse(t) {
+  t = t.trim();
+  if (!t) return "";
+  if (t.startsWith("{")) return analyseJwks(JSON.parse(t));
+  const parts = t.split(".");
+  if (![3, 5].includes(parts.length)) throw new Error("Not a JWT (3 parts) or JWE (5 parts)");
+  const h = JSON.parse(b64(parts[0]));
+  const out = [`<pre>${esc(JSON.stringify(h, null, 2))}</pre>`];
+  if (parts.length === 5) {
+    const hndl = /^RSA|^ECDH/.test(h.alg || "");
+    out.push(row(hndl ? "high" : "info", `Encrypted token, key management ${h.alg} / ${h.enc}`,
+      hndl ? "RSA-OAEP / ECDH-ES can be recorded and decrypted later (harvest now, decrypt later). Keep PII out of tokens; move to hybrid ML-KEM as JOSE support lands." : ""));
+    return out.join("");
+  }
+  const p = JSON.parse(b64(parts[1]));
+  const alg = h.alg || "none";
+  if (alg === "none") out.push(row("critical", "Unsigned token (alg=none)", "Reject alg=none on every verifier."));
+  else if (/^HS/.test(alg)) out.push(row("medium", `${alg}: shared secret`, "Quantum-safe, but every verifier can mint tokens. Use 256-bit+ secrets in a vault or asymmetric signing."));
+  else if (PQ.test(alg)) out.push(row("info", `${alg}: post-quantum signature`, ""));
+  else if (QV.test(alg)) {
+    out.push(row("medium", `${alg}: quantum-vulnerable signature`, "A quantum attacker could derive the key from your public JWKS and forge tokens. Plan an ML-DSA-65 migration."));
+    const size = t.length - parts[2].length + 4412;
+    out.push(row(size > 4096 ? "medium" : "low", `With ML-DSA-65 this token grows from ${t.length} to about ${size} bytes`, size > 4096 ? "It won't fit a 4 KB cookie. Use opaque or reference tokens for browsers, and raise gateway header limits." : ""));
+  }
+  if (p.exp == null) out.push(row("high", "No expiry (exp)", "Set exp; keep access tokens to an hour or less."));
+  else {
+    const life = p.exp - (p.iat || Math.floor(Date.now() / 1000));
+    if (life > 3600) out.push(row("medium", `Lifetime ${Math.round(life / 60)} minutes`, "Shorten it and rotate refresh tokens."));
+  }
+  if (h.jku || h.x5u) out.push(row("high", "Header points to a remote key (jku/x5u)", "Pin JWKS URLs server-side."));
+  return out.join("");
+}
+document.getElementById("tok").addEventListener("input", (e) => {
+  const o = document.getElementById("out");
+  try { o.innerHTML = analyse(e.target.value); } catch (err) { o.innerHTML = `<span class="no">${esc(err.message)}</span>`; }
+});
+const SIZES = [["RS256 (RSA-2048)", 256], ["ES256", 64], ["EdDSA", 64], ["FN-DSA-512 (draft)", 666], ["ML-DSA-44", 2420], ["ML-DSA-65", 3309], ["ML-DSA-87", 4627], ["ML-DSA-65+Ed25519", 3373], ["SLH-DSA-SHA2-128s", 7856]];
+document.getElementById("sizes").innerHTML += SIZES.map(([n, s]) => {
+  const tok = 230 + Math.ceil(s * 4 / 3);
+  return `<tr><td>${n}</td><td>${s}</td><td>${tok} B</td><td class="${tok < 4076 ? "yes" : "no"}">${tok < 4076 ? "yes" : "no"}</td></tr>`;
+}).join("");
+</script>
+</body>
+</html>

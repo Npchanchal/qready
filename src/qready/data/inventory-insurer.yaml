@@ -1,0 +1,62 @@
+# qready crypto inventory for an insurer. Replace sample values with your own.
+organisation: Example Insurance Co
+sector: insurer
+quantum_threat_year: 2032
+
+governance:
+  crypto_inventory: false
+  owner_assigned: false
+  migration_plan: false
+  vendor_roadmaps: false
+  crypto_agility: false
+
+systems:
+  - name: Customer portal and agent app
+    area: transport
+    algorithms: [ECDHE, RSA-2048]
+    exposure: internet
+    data_shelf_life_years: 20
+    migration_time_years: 2
+  - name: Policy administration system
+    area: data-at-rest
+    algorithms: [AES-256, RSA-2048]
+    exposure: internal
+    data_shelf_life_years: 30
+    migration_time_years: 4
+    notes: "Life policies and health records stay sensitive for decades"
+  - name: Health claims with TPAs and hospitals
+    area: third-party
+    algorithms: [TLS 1.2, RSA-2048]
+    exposure: partner
+    data_shelf_life_years: 30
+    migration_time_years: 3
+    vendor: TPAs
+    vendor_pqc_roadmap: false
+  - name: Insurance Information Bureau / Bima Sugam integration
+    area: third-party
+    algorithms: [RSA-2048]
+    exposure: partner
+    data_shelf_life_years: 20
+    migration_time_years: 3
+    vendor_pqc_roadmap: false
+  - name: Digitally signed policy documents (DSC)
+    area: pki
+    algorithms: [RSA-2048, SHA-256]
+    exposure: internet
+    data_shelf_life_years: 30
+    migration_time_years: 3
+    notes: "Signatures on long-lived documents need a PQ or re-signing plan"
+  - name: Employee SSO
+    area: authentication
+    algorithms: [RS256]
+    exposure: internet
+    data_shelf_life_years: 1
+    migration_time_years: 3
+  - name: Aadhaar eKYC for onboarding
+    area: third-party
+    algorithms: [RSA-2048]
+    exposure: partner
+    data_shelf_life_years: 10
+    migration_time_years: 3
+    vendor: UIDAI
+    vendor_pqc_roadmap: false

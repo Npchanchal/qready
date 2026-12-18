@@ -1,0 +1,13 @@
+services:
+  qready:
+    build: .
+    image: ghcr.io/npchanchal/qready:latest
+    ports:
+      - "8104:8104"
+    environment:
+      # api mode blocks private/internal scan targets (SSRF guard). Set QREADY_ALLOW_PRIVATE=1
+      # only for an internal deployment that should scan your own network.
+      QREADY_MODE: api
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]

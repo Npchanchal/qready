@@ -1,0 +1,54 @@
+# qready crypto inventory for a stock broker / depository participant. Replace sample values.
+organisation: Example Securities Ltd
+sector: broker
+quantum_threat_year: 2032
+
+governance:
+  crypto_inventory: true
+  owner_assigned: true
+  migration_plan: false
+  vendor_roadmaps: false
+  crypto_agility: false
+
+systems:
+  - name: Trading app and web terminal
+    area: transport
+    algorithms: [X25519MLKEM768]
+    exposure: internet
+    data_shelf_life_years: 5
+    migration_time_years: 1
+    notes: "Behind a CDN that negotiates hybrid ML-KEM"
+  - name: Trading API (OAuth access tokens)
+    area: access-tokens
+    algorithms: [RS256]
+    exposure: internet
+    data_shelf_life_years: 1
+    migration_time_years: 2
+  - name: Exchange connectivity (NSE/BSE)
+    area: third-party
+    algorithms: [TLS 1.2, RSA-2048]
+    exposure: partner
+    data_shelf_life_years: 8
+    migration_time_years: 3
+    vendor: Exchanges
+    vendor_pqc_roadmap: false
+  - name: Depository (NSDL/CDSL) and eDIS
+    area: third-party
+    algorithms: [RSA-2048]
+    exposure: partner
+    data_shelf_life_years: 8
+    migration_time_years: 3
+    vendor: Depositories
+    vendor_pqc_roadmap: false
+  - name: Contract notes (digitally signed PDFs)
+    area: pki
+    algorithms: [RSA-2048, SHA-256]
+    exposure: internet
+    data_shelf_life_years: 8
+    migration_time_years: 2
+  - name: Back-office SFTP to RTA and banks
+    area: transport
+    algorithms: [curve25519-sha256, ssh-rsa]
+    exposure: partner
+    data_shelf_life_years: 8
+    migration_time_years: 1

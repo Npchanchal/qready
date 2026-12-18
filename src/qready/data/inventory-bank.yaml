@@ -1,0 +1,95 @@
+# qready crypto inventory: systems that scanners cannot reach from outside.
+# Replace the sample values with your own. Areas: transport, authentication, authorisation,
+# access-tokens, pki, data-at-rest, code, dependencies, third-party, governance.
+# exposure: internet | partner | internal
+organisation: Example Bank Ltd
+sector: bank
+quantum_threat_year: 2032   # planning assumption; many banks use 2030-2035
+
+governance:
+  crypto_inventory: false     # do we keep a maintained CBOM / crypto inventory?
+  owner_assigned: true        # named owner (CISO) and budget for PQC migration
+  migration_plan: false       # time-bound plan prioritised by data shelf life
+  vendor_roadmaps: false      # PQC roadmaps from CBS, HSM, IdP, CDN, switch vendors
+  crypto_agility: false       # algorithms configurable without code changes
+
+systems:
+  - name: Internet & mobile banking (edge)
+    area: transport
+    algorithms: [ECDHE, RSA-2048]
+    exposure: internet
+    data_shelf_life_years: 10
+    migration_time_years: 2
+    vendor: CDN/WAF
+    owner: Digital channels
+  - name: Core banking system (Finacle/BaNCS/Flexcube) DB link
+    area: transport
+    algorithms: [TLS 1.2, ECDHE]
+    exposure: internal
+    data_shelf_life_years: 10
+    migration_time_years: 4
+    vendor: CBS vendor
+  - name: Customer login and MFA (IdP)
+    area: authentication
+    algorithms: [RS256]
+    exposure: internet
+    data_shelf_life_years: 1
+    migration_time_years: 3
+    vendor: IdP vendor
+  - name: Open banking / Account Aggregator APIs (OAuth tokens)
+    area: access-tokens
+    algorithms: [PS256, RSA-OAEP]
+    exposure: partner
+    data_shelf_life_years: 7
+    migration_time_years: 3
+  - name: Card issuance and ATM HSMs
+    area: pki
+    algorithms: [RSA-2048, 3DES]
+    exposure: internal
+    data_shelf_life_years: 5
+    migration_time_years: 5
+    vendor: HSM vendor
+    notes: "EMV legacy keys; plan AES key blocks (TR-31) and PQ-capable HSM firmware"
+  - name: Backups and archives (KYC, statements)
+    area: data-at-rest
+    algorithms: [AES-256, RSA-2048]
+    exposure: internal
+    data_shelf_life_years: 10
+    migration_time_years: 2
+    notes: "DEKs wrapped with RSA are harvest-now-decrypt-later targets"
+  - name: NPCI UPI / IMPS switch
+    area: third-party
+    algorithms: [RSA-2048, ECDHE]
+    exposure: partner
+    data_shelf_life_years: 8
+    migration_time_years: 4
+    vendor: NPCI
+    vendor_pqc_roadmap: false
+  - name: SWIFT / SFMS (RTGS, NEFT)
+    area: third-party
+    algorithms: [RSA-2048]
+    exposure: partner
+    data_shelf_life_years: 10
+    migration_time_years: 4
+    vendor: SWIFT / IDRBT
+    vendor_pqc_roadmap: false
+  - name: UIDAI eKYC (AUA/KUA)
+    area: third-party
+    algorithms: [RSA-2048, AES-256]
+    exposure: partner
+    data_shelf_life_years: 10
+    migration_time_years: 3
+    vendor: UIDAI
+    vendor_pqc_roadmap: false
+  - name: Site-to-site VPN to DR and branches
+    area: transport
+    algorithms: [DH group 14, AES-256]
+    exposure: partner
+    data_shelf_life_years: 10
+    migration_time_years: 3
+  - name: Mobile app code signing
+    area: pki
+    algorithms: [RSA-2048]
+    exposure: internet
+    data_shelf_life_years: 5
+    migration_time_years: 3

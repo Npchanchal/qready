@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qready: quantum readiness for Indian banks, insurers, brokers and every industry</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--line:#24305a;--text:#e7ecff;--muted:#9aa6d1;--acc:#7c9cff;--ok:#22c55e;--warn:#eab308;--bad:#ef4444;--hi:#f97316}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:22px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header .tag{color:var(--muted)}
+nav{display:flex;gap:6px;padding:12px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid var(--line);color:var(--text);padding:7px 14px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#0b1020;font-weight:600}
+main{max-width:1150px;margin:0 auto;padding:22px}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0d1430;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+textarea{min-height:90px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.btn{background:var(--acc);color:#0b1020;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn.sec{background:none;color:var(--acc);border:1px solid var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.big{font-size:32px;font-weight:700}.muted{color:var(--muted)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;color:#fff}
+.critical{background:#b91c1c}.high{background:#ea580c}.medium{background:#a16207}.low{background:#2563eb}.info{background:#475569}
+.pass{background:#15803d}.partial{background:#a16207}.fail{background:#b91c1c}.not-assessed{background:#475569}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}code{font-size:12px;color:#c7d2fe}
+.err{color:#fca5a5;white-space:pre-wrap}.spin{color:var(--muted)}
+footer{color:var(--muted);font-size:12px;padding:24px;text-align:center}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚛︎ qready</h1>
+  <span class="tag">Pre- &amp; post-quantum readiness for banks, insurers, brokers, payments and every industry</span>
+</header>
+<nav id="tabs">
+  <button data-t="assess" class="on">Assessment</button>
+  <button data-t="tls">TLS</button>
+  <button data-t="jwt">Access tokens</button>
+  <button data-t="idp">Auth (OIDC / SAML)</button>
+  <button data-t="ssh">SSH</button>
+  <button data-t="pqc">PQC toolkit</button>
+  <button data-t="controls">Controls</button>
+</nav>
+<main>
+
+<section id="assess" class="on">
+  <div class="grid">
+    <div class="panel">
+      <label>Organisation</label><input id="a-org" placeholder="Example Bank Ltd">
+      <label>Sector</label><select id="a-sector"></select>
+      <label>Internet-facing hosts (one per line, host[:port])</label>
+      <textarea id="a-hosts" placeholder="netbanking.examplebank.in&#10;api.examplebank.in:443"></textarea>
+      <label>OIDC issuers (one per line)</label>
+      <textarea id="a-oidc" placeholder="https://login.examplebank.in/realms/customers"></textarea>
+      <label>SSH / SFTP hosts (optional)</label><textarea id="a-ssh" style="min-height:50px"></textarea>
+    </div>
+    <div class="panel">
+      <label>Sample access tokens (optional, one per line; analysed, never stored)</label>
+      <textarea id="a-tokens"></textarea>
+      <label>Inventory YAML for internal systems: core banking, HSM, VPN, NPCI, SWIFT, UIDAI…
+        <a href="#" data-sample="bank">bank</a> · <a href="#" data-sample="insurer">insurer</a> · <a href="#" data-sample="broker">broker</a> sample</label>
+      <textarea id="a-inv" style="min-height:200px"></textarea>
+      <button class="btn" id="a-run">Run assessment</button>
+      <div class="muted" style="margin-top:8px;font-size:12px">Code, certificates and internal hosts: use the <code>qready</code> CLI or GitHub Action so nothing leaves your network.</div>
+    </div>
+  </div>
+  <div id="a-out"></div>
+</section>
+
+<section id="tls"><div class="panel">
+  <label>Host</label><input id="t-host" placeholder="onlinesbi.sbi">
+  <label>Port</label><input id="t-port" value="443">
+  <button class="btn" id="t-run">Scan TLS</button></div><div id="t-out"></div></section>
+
+<section id="jwt"><div class="panel">
+  <label>JWT / JWE (decoded in the API without verification; not stored)</label><textarea id="j-tok"></textarea>
+  <label>Type</label><select id="j-kind"><option value="access">Access token</option><option value="id">ID token</option></select>
+  <button class="btn" id="j-run">Analyse token</button></div><div id="j-out"></div></section>
+
+<section id="idp"><div class="grid">
+  <div class="panel"><label>OIDC issuer URL</label><input id="o-iss" placeholder="https://accounts.google.com">
+    <button class="btn" id="o-run">Scan OIDC + JWKS</button></div>
+  <div class="panel"><label>SAML metadata XML</label><textarea id="s-xml"></textarea>
+    <button class="btn" id="s-run">Scan SAML metadata</button></div>
+  </div><div id="o-out"></div></section>
+
+<section id="ssh"><div class="panel">
+  <label>Host</label><input id="h-host" placeholder="github.com">
+  <label>Port</label><input id="h-port" value="22">
+  <button class="btn" id="h-run">Scan SSH</button></div><div id="h-out"></div></section>
+
+<section id="pqc"><div class="grid">
+  <div class="panel"><b>Self-test</b><div class="muted">ML-KEM-768, hybrid X25519+ML-KEM-768 and ML-DSA-65 on the server.</div>
+    <button class="btn" id="p-self">Run self-test</button><div id="p-self-out"></div></div>
+  <div class="panel"><b>Token size planning</b><div class="muted">What happens to your JWTs when signatures go post-quantum.</div>
+    <button class="btn" id="p-sizes">Compare sizes</button></div>
+  </div><div id="p-out"></div></section>
+
+<section id="controls"><div class="panel">
+  <label>Sector</label><select id="c-sector"></select></div><div id="c-out"></div></section>
+
+</main>
+<footer>qready is open source (Apache-2.0). Results are for planning and are not legal or regulatory advice. Verify obligations against current RBI, SEBI, IRDAI, CERT-In and UIDAI texts.</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lines = (id) => $(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
+let lastReport = null;
+
+document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === b.dataset.t));
+});
+
+async function call(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const ct = r.headers.get("content-type") || "";
+  const data = ct.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(data.detail ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : r.statusText);
+  return data;
+}
+
+async function run(outId, fn) {
+  const out = $(outId);
+  out.innerHTML = '<p class="spin">Working…</p>';
+  try { out.innerHTML = await fn(); } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+function findingsTable(fs) {
+  if (!fs.length) return "<p class='muted'>No findings.</p>";
+  return `<div class="panel" style="margin-top:14px"><table><tr><th>Severity</th><th>Area</th><th>Asset</th><th>Algorithm</th><th>Finding</th></tr>` +
+    fs.map((f) => `<tr><td><span class="pill ${f.severity}">${f.severity}</span></td><td>${esc(f.area)}</td><td>${esc(f.asset)}</td><td><code>${esc(f.algorithm)}</code></td>
+    <td><b>${esc(f.title)}</b><br><span class="muted">${esc(f.detail)}</span>${f.severity !== "info" ? `<br>→ ${esc(f.recommendation)}` : ""}</td></tr>`).join("") + "</table></div>";
+}
+
+function scoreCard(label, s, hint) {
+  return `<div class="card"><div class="muted">${label}</div><div class="big">${s.score ?? "N/A"}<span class="muted" style="font-size:15px">${s.score == null ? "" : "/100 · " + s.grade}</span></div>
+  <div class="muted" style="font-size:12px">${s.assessed}/${s.total} controls assessed · ${hint}</div></div>`;
+}
+
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; a.click();
+}
+
+function renderReport(r) {
+  lastReport = r;
+  const s = r.scores;
+  const sev = Object.entries(r.severity_counts).map(([k, v]) => `<span class="pill ${k}">${k} ${v}</span>`).join(" ");
+  const actions = r.top_actions.map((a) => `<li><span class="pill ${a.severity}">${a.severity}</span> <b>${esc(a.title)}</b>${a.count > 1 ? ` (+${a.count - 1} more)` : ""}<br><span class="muted">${esc(a.recommendation)}</span></li>`).join("");
+  const road = r.roadmap.map((p) => `<h3>${esc(p.label)}</h3><ul>${p.items.map((i) => `<li><b>${i.id}</b> ${esc(i.title)} <span class="pill ${i.result}">${i.result}</span><br><span class="muted">${esc(i.guidance)}</span></li>`).join("")}</ul>`).join("");
+  const ctl = r.controls.map((c) => `<tr><td>${c.id}</td><td><span class="pill ${c.result}">${c.result}</span></td><td>${esc(c.title)}</td><td class="muted">${c.refs.map((x) => x.id).join(", ")}</td></tr>`).join("");
+  const errs = r.errors.length ? `<p class="err">${r.errors.map(esc).join("\n")}</p>` : "";
+  return `<div class="cards">${scoreCard("Pre-quantum hygiene", s.pre_quantum, "exploitable today")}${scoreCard("Post-quantum readiness", s.post_quantum, "HNDL and beyond")}${scoreCard("Governance", s.governance, "inventory, owner, plan")}</div>
+  <div>${sev}</div>${errs}
+  <div><button class="btn sec" id="dl-json">Download JSON</button> <button class="btn sec" id="dl-cbom">Download CBOM (CycloneDX 1.6)</button> <button class="btn sec" id="dl-html">Download HTML report</button></div>
+  <div class="grid" style="margin-top:16px"><div class="panel"><h3>Top actions</h3><ol>${actions || "<li>Nothing actionable.</li>"}</ol></div>
+  <div class="panel"><h3>Roadmap (DST phases)</h3>${road || "<p>All assessed controls pass.</p>"}</div></div>
+  <div class="panel" style="margin-top:16px"><h3>Controls · ${esc(r.sector_label)}</h3><table><tr><th>ID</th><th>Result</th><th>Control</th><th>Refs</th></tr>${ctl}</table></div>
+  ${findingsTable(r.findings)}
+  <p class="muted" style="font-size:12px">${esc(r.disclaimer)}</p>`;
+}
+
+document.addEventListener("click", async (e) => {
+  if (e.target.dataset.sample) {
+    e.preventDefault();
+    $("a-inv").value = await call(`/api/samples/${e.target.dataset.sample}`);
+    $("a-sector").value = e.target.dataset.sample;
+  }
+  if (!lastReport) return;
+  if (e.target.id === "dl-json") download("qready-report.json", JSON.stringify(lastReport, null, 2), "application/json");
+  if (e.target.id === "dl-cbom") download("cbom.cdx.json", JSON.stringify(lastReport.cbom, null, 2), "application/json");
+  if (e.target.id === "dl-html") {
+    const html = await call("/api/assess?format=html", lastBody);
+    download("qready-report.html", html, "text/html");
+  }
+});
+
+let lastBody = null;
+$("a-run").onclick = () => run("a-out", async () => {
+  lastBody = {organisation: $("a-org").value, sector: $("a-sector").value, hosts: lines("a-hosts"),
+    oidc: lines("a-oidc"), ssh_hosts: lines("a-ssh"), tokens: lines("a-tokens"), inventory_yaml: $("a-inv").value || null};
+  return renderReport(await call("/api/assess", lastBody));
+});
+
+$("t-run").onclick = () => run("t-out", async () => {
+  const r = await call("/api/scan/tls", {host: $("t-host").value.trim(), port: +$("t-port").value || 443});
+  const x = r.result;
+  return `<div class="cards"><div class="card"><div class="muted">Protocol</div><div class="big" style="font-size:22px">${esc(x.protocol || "—")}</div></div>
+    <div class="card"><div class="muted">Key exchange group</div><div class="big" style="font-size:22px">${esc(x.group || "unknown")}</div></div>
+    <div class="card"><div class="muted">Post-quantum hybrid</div><div class="big" style="font-size:22px">${x.hybrid_pq === true ? "✅ yes" : x.hybrid_pq === false ? "❌ no" : "?"}</div></div></div>` + findingsTable(r.findings);
+});
+$("j-run").onclick = () => run("j-out", async () => findingsTable((await call("/api/scan/jwt", {token: $("j-tok").value.trim(), kind: $("j-kind").value})).findings));
+$("o-run").onclick = () => run("o-out", async () => findingsTable((await call("/api/scan/oidc", {issuer: $("o-iss").value.trim()})).findings));
+$("s-run").onclick = () => run("o-out", async () => findingsTable((await call("/api/scan/saml", {metadata_xml: $("s-xml").value})).findings));
+$("h-run").onclick = () => run("h-out", async () => {
+  const r = await call("/api/scan/ssh", {host: $("h-host").value.trim(), port: +$("h-port").value || 22});
+  return `<div class="panel" style="margin-top:14px"><div class="muted">${esc(r.result.banner)}</div><b>Key exchange:</b> <code>${esc(r.result.kex.join(", "))}</code><br><b>Host keys:</b> <code>${esc(r.result.host_keys.join(", "))}</code></div>` + findingsTable(r.findings);
+});
+$("p-self").onclick = () => run("p-self-out", async () => {
+  const r = await call("/api/pqc/selftest");
+  return "<table>" + Object.entries(r).filter(([, v]) => typeof v === "object").map(([k, v]) => `<tr><td>${v.ok ? "✅" : "❌"}</td><td>${k}</td><td class="muted">${Object.entries(v).filter(([a]) => a !== "ok").map(([a, b]) => `${a}=${b}`).join(" ")}</td></tr>`).join("") + "</table>";
+});
+$("p-sizes").onclick = () => run("p-out", async () => {
+  const rows = await call("/api/pqc/sizes");
+  return `<div class="panel" style="margin-top:14px"><table><tr><th>Algorithm</th><th>Public key</th><th>Signature</th><th>JWT size</th><th>Fits 4 KB cookie</th><th>Fits 8 KB header</th></tr>` +
+    rows.map((r) => `<tr><td>${esc(r.algorithm)}</td><td>${r.public_key_bytes} B</td><td>${r.signature_bytes} B</td><td>${r.token_bytes} B</td><td>${r.fits_cookie ? "✅" : "❌"}</td><td>${r.fits_8k_header ? "✅" : "❌"}</td></tr>`).join("") + "</table></div>";
+});
+
+async function loadControls() {
+  const items = await call(`/api/controls?sector=${$("c-sector").value}`);
+  $("c-out").innerHTML = `<div class="panel" style="margin-top:14px"><table><tr><th>ID</th><th>Phase</th><th>Control</th><th>Guidance</th></tr>` +
+    items.map((c) => `<tr><td>${c.id}</td><td>${c.phase}</td><td><b>${esc(c.title)}</b><br><span class="muted">${(c.refs || []).join(", ")}</span></td><td class="muted">${esc(c.guidance)}</td></tr>`).join("") + "</table></div>";
+}
+
+(async () => {
+  const sectors = await call("/api/sectors");
+  for (const sel of ["a-sector", "c-sector"]) {
+    $(sel).innerHTML = Object.entries(sectors).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  }
+  $("a-sector").value = "bank"; $("c-sector").value = "bank";
+  $("c-sector").onchange = loadControls; loadControls();
+})();
+</script>
+</body>
+</html>
