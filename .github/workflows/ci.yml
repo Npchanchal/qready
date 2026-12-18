@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t qready:ci .
       - run: |
-          docker run -d --name q -p 8104:8104 qready:ci
+          docker run -d --name qready-ci -p 8104:8104 qready:ci
           for i in $(seq 1 20); do curl -fs localhost:8104/healthz && break; sleep 1; done
           curl -fs localhost:8104/api/pqc/selftest | grep -q '"all_ok":true'
           curl -fs -X POST localhost:8104/api/scan/tls -H 'content-type: application/json' -d '{"host":"cloudflare.com"}' | grep -q X25519MLKEM768
