@@ -21,12 +21,9 @@ It covers every area where cryptography lives:
 
 Two scores keep priorities honest: **pre-quantum hygiene** (broken crypto attackers can
 use now) and **post-quantum readiness** (what a quantum computer would break), plus a
-**governance** score. The roadmap follows the DST phases (2027 foundations → 2028
-high-priority → 2029 critical → 2033 everything), with RBI, SEBI CSCRF, IRDAI, CERT-In,
-DPDP and UIDAI references per sector.
-
-> Real example (Dec 2026): `qready scan tls onlinesbi.sbi` → classical X25519 only;
-> `www.hdfcbank.com`, `www.icicibank.com` → hybrid X25519MLKEM768.
+**governance** score. The roadmap is phased (foundations, high-priority systems, critical
+systems, everything else) and you set the dates to match your own obligations. Sector guides
+point to public references for planning; they are not legal or compliance advice.
 
 ## Install
 
@@ -108,14 +105,17 @@ latency; do not treat it as interoperable yet.
   [Data at rest](docs/playbooks/data-at-rest.md) · [Code signing](docs/playbooks/code-signing.md)
 - Sector guides: [Banks & payments](docs/sectors/banks.md) · [Insurers](docs/sectors/insurers.md) ·
   [Brokers & market intermediaries](docs/sectors/brokers.md) · [Other industries](docs/sectors/others.md)
-- [Indian regulatory map](docs/regulatory-map.md) · [Methodology & scoring](docs/methodology.md)
+- [Indian regulatory references (unofficial)](docs/regulatory-map.md) · [Methodology & scoring](docs/methodology.md)
 
 ## Limits
 
 - Network scans see what a server *offers*; internal links, HSMs and partner rails need the
   inventory file.
-- Regulatory references are summaries for planning, **not legal advice**. Verify against the
-  current RBI, SEBI, IRDAI, CERT-In and UIDAI texts.
+- qready is independent and **not affiliated with or endorsed by any regulator** or other
+  organisation it mentions. Regulatory references are unofficial planning summaries, **not
+  legal, regulatory or compliance advice**, and may be incomplete or out of date. A qready
+  report is not a certification or audit. Confirm obligations against current official
+  publications and with your advisers.
 - Only scan systems you own or are authorised to test.
 
 ## License

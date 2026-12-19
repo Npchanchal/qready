@@ -1,7 +1,11 @@
-# Indian regulatory map for quantum readiness
+# Indian regulatory references for quantum readiness (unofficial)
 
-> Summaries for planning, compiled December 2026. **Not legal advice.** Items marked
-> *verify* could not be confirmed as mandatory; always read the current official text.
+> **Unofficial planning notes, compiled December 2026.** qready is independent and is not
+> affiliated with or endorsed by any regulator, government body or organisation listed here.
+> These summaries are **not legal, regulatory or compliance advice**, may be incomplete,
+> inaccurate or out of date, and do not state what any organisation is required to do.
+> Items marked *verify* could not be confirmed. Always read the current official text and
+> take advice before relying on any entry.
 
 | Reference | Who | What it means for crypto | qready controls |
 |---|---|---|---|
